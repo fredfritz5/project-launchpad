@@ -47,3 +47,20 @@ Deployment to the actual Namecheap account, Apache rewrite behaviour under that 
 | Keyboard focus ring contrast at 1440 | 3:1 or better after fixes, measured against the surface behind |
 
 Text contrast was computed on the first drafts with no AA failures in HTML text. It was not re-run after refinement and does not cover text inside SVG figures. Some inline text links are under 44px high. Screen readers, zoom, text spacing, other browsers and physical devices remain untested. Screenshot folders are listed in [design concepts](DESIGN_CONCEPTS.md).
+
+## Design session 2: concept A2 preview
+
+| Check | Result |
+| --- | --- |
+| TypeScript and ESLint | Passed |
+| Unit tests | 4 passed |
+| Playwright against the development server | 13 passed (4 new preview tests), 1 production-only test skipped |
+| Playwright against the production preview | 10 passed, 4 skipped (preview tests do not apply) |
+| Production build | 23 pages prerendered. No preview code found in `dist` |
+| Widths 360, 390, 768, 1024, 1440 | No horizontal overflow or page errors, including at 200% root text size |
+| Computed text contrast, default and clicked states | No AA failures in HTML text. SVG figure text not measured automatically |
+| Touch targets | 44px or more, excluding links inside sentences and native radio dots inside larger labels |
+| Keyboard, homepage | Every one of 69 tab stops showed an outline; earlier contrast values are listed in [concept A2](DESIGN_A2.md) |
+| Reduced motion | No running animations on the homepage |
+
+Not tested: screen readers, browser zoom as distinct from text size, text spacing overrides, Firefox, Safari, Edge-specific behaviour, physical devices and performance measurement.

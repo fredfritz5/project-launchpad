@@ -10,3 +10,5 @@ body { background: #f6f6f6; color: #1c1c1c; font: 1rem/1.55 system-ui, sans-seri
 .review-swatches span { flex: 1; }
 .review dt { font-weight: 700; }
 .review dd { margin: 0 0 8px; }
+.review-next { margin-top: 16px; padding: 16px; background: #e3eef9; border-left: 4px solid #122b49; }
+.review-next a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; margin-inline: 6px; }

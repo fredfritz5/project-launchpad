@@ -24,6 +24,7 @@ export default function ReviewIndex() {
   return <main className="review">
     <h1>Trigon homepage concepts</h1>
     <p>Development-only previews for choosing a creative direction. The live homepage and administration prototype are unchanged.</p>
+    <p className="review-next"><strong>Session 2:</strong> the owner chose concept A as the foundation. <a href="/design-review/a2">Review concept A2</a>. A, B and C are kept below for comparison.</p>
     <ul>{concepts.map(concept => <li key={concept.id}>
       <a ref={fit} className="review-frame" href={'/design-review/concept-' + concept.id} tabIndex={-1} aria-hidden="true">
         <iframe src={'/design-review/concept-' + concept.id} title={'Concept ' + concept.id.toUpperCase() + ' thumbnail'} tabIndex={-1} scrolling="no" />

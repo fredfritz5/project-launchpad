@@ -8,7 +8,7 @@ const designReview: Plugin = {
   apply: 'serve',
   configureServer(server) {
     server.middlewares.use((request, _response, next) => {
-      if (/^\/design-review(\/[a-z-]*)?\/?(\?.*)?$/.test(request.url ?? '')) request.url = '/design-review/index.html';
+      if (/^\/design-review(\/[a-z0-9-]+)*\/?(\?.*)?$/.test(request.url ?? '')) request.url = '/design-review/index.html';
       next();
     });
   },

@@ -1,0 +1,13 @@
+/* Brand tokens for concept A2: one blue family, editable here. */
+.a2 {
+  --ink-950: #081729; --navy-900: #122b49; --navy-800: #1a3a61; --blue-700: #1f4f87; --blue-600: #2a66ab;
+  --blue-400: #6b9fd6; --blue-200: #bdd5ef; --blue-100: #dfecf9; --blue-50: #f1f7fd; --slate-600: #46566d; --white: #fff;
+  --ok: #1c6b45; --warn: #8a5a00; --danger: #a8261b;
+  --control-line: #6c85a5;
+  --display: 'Bricolage Grotesque Variable', sans-serif;
+  --body: 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --r-control: 8px; --r-surface: 18px;
+  --m-fast: 150ms; --m-base: 220ms; --m-step: 280ms; --m-enter: 420ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow: 0 1px 2px rgb(8 23 41 / .06), 0 18px 40px -22px rgb(8 23 41 / .35);
+}

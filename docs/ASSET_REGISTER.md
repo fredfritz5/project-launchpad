@@ -17,3 +17,5 @@ No external photography or published business identity assets are bundled.
 | `src/design-review/assets/client-mark.png` | Cut from the client's brand guide PDF | For preview only, original file needed |
 | Figures in concepts B and C | Original, drawn in code | Proposed |
 | Lexend, Source Sans 3, Schibsted Grotesk, Atkinson Hyperlegible Next, Shantell Sans, Archivo | `@fontsource` development dependencies, SIL Open Font License | Self-hosted, previews only |
+| Figures and room diagrams in concept A2 (`src/design-review/a2`) | Original, drawn in code. No photography | Proposed |
+| Bricolage Grotesque, Atkinson Hyperlegible Next (concept A2) | `@fontsource-variable` development dependencies, SIL Open Font License | Self-hosted, previews only |

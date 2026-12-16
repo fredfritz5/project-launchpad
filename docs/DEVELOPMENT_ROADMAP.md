@@ -7,8 +7,8 @@
 | 2 Visual design | **Not approved** | The owner is not satisfied with the original evergreen and ivory design. |
 | 3 Current visual audit | Completed | See [design audit](DESIGN_AUDIT.md). |
 | 4 Homepage concept exploration | Completed, awaiting owner review | Three development-only previews. See [concept review](DESIGN_CONCEPTS.md). |
-| 5 Owner design selection | **Current: waiting on the owner** | No new direction is applied elsewhere until one is chosen. |
-| 6 Approved design system refinement | Pending | Tokens, type, components and imagery rules for the chosen concept. |
+| 5 Owner design selection | Completed | Concept A chosen as the foundation, not approved as it stood. |
+| 6 Approved design system refinement | **Current: concept A2 awaiting owner review** | See [concept A2](DESIGN_A2.md). Development preview only. |
 | 7 Complete public website redesign | Pending | Homepage, programmes, about and policy pages. |
 | 8 Customer enquiry experience redesign | Pending | |
 | 9 Recruitment experience redesign | Pending | |
@@ -21,4 +21,4 @@
 
 Safeguarding publication blockers are unchanged: responsible person, monitored contact, approved policy and procedures.
 
-The next step is the owner's choice of concept.
+The next step is the owner's review of concept A2. Production pages are unchanged until it is approved.
