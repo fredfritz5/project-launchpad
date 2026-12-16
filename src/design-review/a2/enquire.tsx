@@ -8,7 +8,7 @@ const steps = ['Learner', 'Learning', 'Lessons', 'Contact', 'Check'];
 const headings = ['Who are the lessons for?', 'What would you like to work on?', 'How and when?', 'How can we reach you?', 'Check your request'];
 const days = ['Weekdays after school', 'Weekday daytime', 'Weekday evenings', 'Weekends'];
 const choices = learners.filter(item => item.id !== 'tutor');
-const learnerForProgramme: Partial<Record<string, LearnerId>> = { 'vce-maths': 'vce', 'university-maths': 'uni', 'lantite-numeracy': 'teacher', 'homeschooling-maths': 'home' };
+const learnerForProgramme: Partial<Record<string, LearnerId>> = { 'vce-maths': 'vce', 'university-maths': 'uni', 'lantite-numeracy': 'teacher', 'homeschooling-maths': 'home', 'selective-entry': 'secondary' };
 
 /** The same year rules as the homepage finder, without programmes still under review. */
 function programmeOptions(learner: LearnerId | '', year: string) {
@@ -31,14 +31,24 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
   </div>;
 }
 
-export function Enquiry({ params }: { params: URLSearchParams }) {
+export function Enquiry({ params, allowed, onComplete }: {
+  params: URLSearchParams;
+  allowed?: ReadonlySet<string>;
+  onComplete?: (request: RequestInput) => void;
+}) {
+  const options = (learner: LearnerId | '', year: string) => {
+    const available = allowed && allowed.has('selective-entry') && learner === 'secondary' && Number(year) === 8
+      ? [...programmeOptions(learner, year), 'selective-entry'] : programmeOptions(learner, year);
+    return available.filter(slug => !allowed || allowed.has(slug) || slug === 'general' || slug === 'unsure');
+  };
   const wanted = params.get('programme') ?? '';
+  const initialYear = params.get('year') ?? (wanted === 'selective-entry' && allowed?.has(wanted) ? '8' : '');
   const guessed: LearnerId | '' = choices.find(item => item.id === params.get('learner'))?.id ?? learnerForProgramme[wanted] ?? '';
   const [learner, setLearner] = useState<LearnerId | ''>(guessed);
   const [data, setData] = useState<RequestInput>(() => ({
     name: '', email: '', phone: '', category: learners.find(item => item.id === guessed)?.category ?? '',
-    year: params.get('year') ?? '', subject: params.get('subject') ?? '', unit: params.get('unit') ?? '',
-    programme: programmeOptions(guessed, params.get('year') ?? '').includes(wanted) ? wanted : '', format: 'Either', suburb: '', timing: '', goals: '',
+    year: initialYear, subject: params.get('subject') ?? '', unit: params.get('unit') ?? '',
+    programme: options(guessed, initialYear).includes(wanted) ? wanted : '', format: 'Either', suburb: '', timing: '', goals: '',
   }));
   const [step, setStep] = useState(guessed ? 1 : 0);
   const [reached, setReached] = useState(guessed ? 1 : 0);
@@ -47,8 +57,7 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const chosen = learners.find(item => item.id === learner);
-  const [wide] = useState(() => window.matchMedia('(min-width: 861px)').matches);
-  useEffect(() => { document.title = 'Trigon preview A2: enquire about classes'; }, []);
+  useEffect(() => { if (!onComplete) document.title = 'Trigon preview A2: enquire about classes'; }, [onComplete]);
   useEffect(() => { if (moved.current) heading.current?.focus(); }, [step, reference]);
   const set = <K extends keyof RequestInput>(key: K, value: RequestInput[K]) => {
     setData(current => ({ ...current, [key]: value }));
@@ -59,12 +68,12 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
     const found: Errors = {};
     if (at === 0 && !learner) found.learner = 'Choose who the lessons are for.';
     if (at === 1) {
-      if (chosen?.years && !data.year) found.year = 'Choose the school year.';
-      if (!data.programme) found.programme = 'Choose a programme, or “Unsure”.';
+      if (chosen?.years && !chosen.years.includes(Number(data.year))) found.year = 'Choose the school year.';
+      if (!options(learner, data.year).includes(data.programme)) found.programme = 'Choose a programme, or “Unsure”.';
     }
     if (at === 3) {
       if (!data.name.trim()) found.name = 'Enter a name so we know who to reply to.';
-      if (!emailIsFictional(data.email.trim())) found.email = 'This is a preview. Use an example address such as learner@example.test.';
+      if (!emailIsFictional(data.email.trim())) found.email = 'Use a fictional example address such as learner@example.test.';
     }
     return found;
   }
@@ -81,6 +90,13 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
     // An earlier step may have changed what a later one needs, so check them all again before sending.
     const bad = [0, 1, 3].find(at => Object.keys(check(at)).length);
     if (bad !== undefined) { go(bad); setErrors(check(bad)); return; }
+    if (onComplete) {
+      onComplete({ ...data, name: data.name.trim(), email: data.email.trim(),
+        category: data.category || 'Unsure', year: chosen?.years || learner === 'home' ? data.year : '',
+        subject: learner === 'vce' ? data.subject : '', unit: learner === 'vce' || learner === 'uni' ? data.unit : '',
+        suburb: data.format === 'Online' ? '' : data.suburb });
+      return;
+    }
     moved.current = true;
     setReference(recordId('R'));
   }
@@ -90,12 +106,12 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
     setErrors({});
     setData(current => {
       const year = item.years?.includes(Number(current.year)) ? current.year : '';
-      return { ...current, category: item.category, year, programme: programmeOptions(next, year).includes(current.programme) ? current.programme : '' };
+      return { ...current, category: item.category, year, programme: options(next, year).includes(current.programme) ? current.programme : '' };
     });
   }
   function pickYear(year: string) {
     set('year', year);
-    setData(current => programmeOptions(learner, year).includes(current.programme) ? current : { ...current, programme: '' });
+    setData(current => options(learner, year).includes(current.programme) ? current : { ...current, programme: '' });
   }
   const toggleDay = (day: string) => {
     const picked = data.timing ? data.timing.split(', ') : [];
@@ -125,7 +141,7 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
 
   return <section className="consult"><div className="wrap consult-grid">
     <div>
-      <h1>Let’s work out what you need</h1>
+      <h1>{onComplete ? 'Request tutoring' : 'Let’s work out what you need'}</h1>
       <p className="consult-intro">Five short steps. This asks for a conversation; it doesn’t book a lesson. {demoNotice}</p>
       <ol className="progress" aria-label="Progress">{steps.map((label, index) => <li key={label} data-state={index === step ? 'current' : index < step ? 'done' : 'todo'}>
         <button type="button" disabled={index > reached} aria-current={index === step ? 'step' : undefined} onClick={() => go(index)}><span>{index + 1}</span>{label}</button>
@@ -133,14 +149,14 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
       <form onSubmit={submit} noValidate>
         <div className="step" key={step}>
           <h2 ref={heading} tabIndex={-1}>{headings[step]}</h2>
-          {(Object.values(errors).filter(Boolean).length > 1 || !!errors.learner) && <p className="error-summary" role="alert">{Object.values(errors).filter(Boolean).join(' ')}</p>}
+          {Object.values(errors).some(Boolean) && <p className="error-summary" role="alert">{Object.values(errors).filter(Boolean).join(' ')}</p>}
           {step === 0 && <fieldset className="choice-grid" data-error={!!errors.learner}><legend className="sr-only">Learner</legend>
-            {choices.map(item => <label key={item.id} data-on={learner === item.id}><input type="radio" name="learner" checked={learner === item.id} onChange={() => pickLearner(item.id)} /><span><strong>{item.label}</strong><small>{item.hint}</small></span></label>)}
+            {choices.filter(item => onComplete || item.id !== 'adult').map(item => <label key={item.id} data-on={learner === item.id}><input type="radio" name="learner" checked={learner === item.id} onChange={() => pickLearner(item.id)} /><span><strong>{item.label}</strong><small>{item.hint}</small></span></label>)}
           </fieldset>}
           {step === 1 && <>
             {chosen?.years && <Field id="year" label="School year" error={errors.year}>{props => <select {...props} value={data.year} onChange={e => pickYear(e.target.value)}><option value="">Choose a year</option>{chosen.years!.map(y => <option key={y} value={y}>Year {y}</option>)}</select>}</Field>}
             {learner === 'home' && <Field id="year" label="School year equivalent (optional)">{props => <select {...props} value={data.year} onChange={e => set('year', e.target.value)}><option value="">Not sure or not applicable</option>{[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(y => <option key={y} value={y}>Year {y}</option>)}</select>}</Field>}
-            <Field id="programme" label="Programme" error={errors.programme}>{props => <select {...props} value={data.programme} onChange={e => set('programme', e.target.value)}><option value="">Choose a programme</option>{programmeOptions(learner, data.year).map(slug => <option key={slug} value={slug}>{programmeBySlug(slug)?.title ?? programmeName(slug)}</option>)}</select>}</Field>
+            <Field id="programme" label="Programme" error={errors.programme}>{props => <select {...props} value={data.programme} onChange={e => set('programme', e.target.value)}><option value="">Choose a programme</option>{options(learner, data.year).map(slug => <option key={slug} value={slug}>{programmeBySlug(slug)?.title ?? programmeName(slug)}</option>)}</select>}</Field>
             {learner === 'vce' && <div className="two"><Field id="subject" label="VCE subject (optional)">{props => <select {...props} value={data.subject} onChange={e => set('subject', e.target.value)}><option value="">Not sure</option><option>General Mathematics</option><option>Mathematical Methods</option><option>Specialist Mathematics</option></select>}</Field>
               <Field id="unit" label="VCE unit (optional)">{props => <input {...props} value={data.unit} onChange={e => set('unit', e.target.value)} />}</Field></div>}
             {learner === 'uni' && <Field id="unit" label="University unit or topic (optional)">{props => <input {...props} value={data.unit} onChange={e => set('unit', e.target.value)} />}</Field>}
@@ -172,8 +188,8 @@ export function Enquiry({ params }: { params: URLSearchParams }) {
       </form>
     </div>
     <aside className="sofar" aria-label="Your request so far">
-      <details open={wide || undefined}>
-        <summary onClick={event => { if (wide) event.preventDefault(); }}><h2>Your request so far</h2></summary>
+      <details open>
+        <summary><h2>Your request so far</h2></summary>
         {filled.length ? <dl>{filled.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p>Your choices appear here as you go.</p>}
       </details>
     </aside>

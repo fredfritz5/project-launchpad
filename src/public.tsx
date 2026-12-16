@@ -1,7 +1,9 @@
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { brand, faqs, libraryRule, policies, programmes } from './content';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { brand, libraryRule, policies, programmes } from './content';
 import { useDemo } from './demo';
+import { EditorialPhoto } from './photography';
+import { groups } from './design-review/a2/data';
 
 export function ButtonLink({ href, children, outline = false }: { href: string; children: ReactNode; outline?: boolean }) {
   return <a className={'button' + (outline ? ' outline' : '')} href={href}>{children}<span aria-hidden="true">→</span></a>;
@@ -17,25 +19,57 @@ export function SafetyNote() {
   return <aside className="note"><strong>Library lessons for children</strong><p>{libraryRule}</p><a href="/policies/child-safety">Child safety</a> · <a href="/policies/terms">Lesson arrangements</a></aside>;
 }
 export function Brand({ name }: { name: string }) {
-  return <a className="brand" href="/"><img src={brand.mark} width="36" height="36" alt="" />{name}</a>;
+  return <a className="brand" href="/"><img src={brand.mark} width="43" height="39" alt="" /><span>{name}<small>Maths Education</small></span></a>;
 }
-const nav = [['/', 'Home'], ['/programmes', 'Programmes'], ['/about', 'About Us'], ['/careers', 'Careers'], ['/policies', 'Policies'], ['/enquire', 'Enquire']];
+const nav = [['/about', 'About Us'], ['/policies', 'Policies'], ['/careers', 'Teach with Trigon'], ['/enquire', 'Enquire']];
 export function PublicLayout({ path, children }: { path: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [programmeOpen, setProgrammeOpen] = useState(false);
+  const programmeNav = useRef<HTMLDivElement>(null);
+  const programmeButton = useRef<HTMLButtonElement>(null);
+  const mobileButton = useRef<HTMLButtonElement>(null);
   const { state } = useDemo();
-  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => { setOpen(false); setProgrammeOpen(false); }, [path]);
+  useEffect(() => {
+    if (!programmeOpen) return;
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !programmeNav.current?.contains(event.target)) setProgrammeOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [programmeOpen]);
   return <>
     <a href="#main" className="skip">Skip to content</a>
     <header className="site-header"><div className="wrap header-row">
       <Brand name={state.settings.displayName} />
-      <button className="button outline menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}> {open ? 'Close menu' : 'Menu'} </button>
+      <button className="button outline menu-toggle" type="button" ref={mobileButton} aria-expanded={open} aria-controls="site-navigation" onClick={() => { setOpen(!open); setProgrammeOpen(false); }}> {open ? 'Close menu' : 'Menu'} </button>
       <nav id="site-navigation" className="site-nav" aria-label="Main navigation" data-open={open} onKeyDown={event => {
         if (event.key === 'Escape') {
-          setOpen(false);
-          document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
+          if (programmeOpen) {
+            setProgrammeOpen(false);
+            programmeButton.current?.focus();
+          } else if (open) {
+            setOpen(false);
+            mobileButton.current?.focus();
+          }
         }
       }}>
-        {nav.map(([href, text]) => <a key={href} href={href} aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined} onClick={() => setOpen(false)}>{text}</a>)}
+        <div className="programme-nav" ref={programmeNav}>
+          <a href="/programmes" aria-current={path.startsWith('/programmes') ? 'page' : undefined} onClick={() => { setOpen(false); setProgrammeOpen(false); }}>Programmes</a>
+          <button ref={programmeButton} type="button" aria-label="Programme categories" aria-expanded={programmeOpen} aria-controls="programme-categories" onClick={() => setProgrammeOpen(!programmeOpen)}>▾</button>
+          <div className="programme-nav-panel" id="programme-categories" hidden={!programmeOpen}><div className="wrap">
+            {groups.map(group => <section key={group.title}><h2>{group.title}</h2><ul>{group.slugs.filter(slug => state.programmes[slug].status === 'Published').map(slug => <li key={slug}>
+              <a href={'/programmes/' + slug} onClick={() => { setOpen(false); setProgrammeOpen(false); }}>{programmes.find(item => item.slug === slug)?.title}</a>
+            </li>)}</ul></section>)}
+            <a href="/#finder" onClick={() => { setOpen(false); setProgrammeOpen(false); }}>Programme finder</a>
+          </div></div>
+        </div>
+        <a href="/#teaching" onClick={() => { setOpen(false); setProgrammeOpen(false); }}>How we teach</a>
+        {nav.map(([href, text]) => <a key={href} className={href === '/careers' ? 'teach-link' : undefined} href={href} aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined} onClick={() => setOpen(false)}>{text}</a>)}
       </nav>
       <a className="button header-cta" href="/enquire">Request tutoring <span aria-hidden="true">→</span></a>
     </div></header>
@@ -54,37 +88,11 @@ export function PublicLayout({ path, children }: { path: string; children: React
     </div><div className="footer-bottom"><span>Trigon website review prototype</span><a href="/admin">Administration prototype</a></div></div></footer>
   </>;
 }
-function ProgrammeList({ limit }: { limit?: number }) {
+function ProgrammeList() {
   const { state } = useDemo();
-  return <ul className="programme-list">{programmes.filter(p => state.programmes[p.slug].status === 'Published').slice(0, limit).map(p =>
+  return <ul className="programme-list">{programmes.filter(p => state.programmes[p.slug].status === 'Published').map(p =>
     <li key={p.slug}><a className="programme-link" href={'/programmes/' + p.slug}><span><strong>{p.title}</strong><small>{p.audience}</small></span><span className="arrow" aria-hidden="true">↗</span></a></li>
   )}{programmes.every(p => state.programmes[p.slug].status !== 'Published') && <li>No programmes are currently listed.</li>}</ul>;
-}
-export function Home() {
-  const { state } = useDemo();
-  const { website } = state;
-  return <>
-    <section className="hero"><div className={"wrap hero-layout" + (website.showImage ? "" : " hero-text-only")}>
-      <div><p className="eyebrow">Specialist maths tutoring · Victoria</p>
-        <h1>{website.headline} <em>{website.subheading}</em></h1>
-        <p className="lead">Online and library-based maths tutoring in Victoria, from Year 3 to university. Find support for home education, VCE and LANTITE numeracy.</p>
-        <div className="actions"><ButtonLink href="/enquire">Request tutoring</ButtonLink><a href="/programmes" className="text-link">Explore programmes <span aria-hidden="true">↗</span></a></div>
-      </div>
-      {website.showImage && <figure className="diagram"><img src="/right-triangle.svg" width="440" height="330" alt="Right triangle plotted on a grid with sides of lengths 3, 4 and 5." /><figcaption><span>{website.imageCaption}</span><span>3² + 4² = 5²</span></figcaption></figure>}
-    </div></section>
-    <div className="strip"><div className="wrap"><span>From Year 3 onwards</span><span>Online via Zoom</span><span>Victorian public libraries</span></div></div>
-    <section className="section wrap index-layout"><div className="section-title"><p className="eyebrow">The programme index</p><h2>Find the right maths support.</h2><p>Start with the learner’s year level, a topic that needs attention or an assessment they’re preparing for.</p><a className="text-link" href="/programmes">Browse all programmes <span aria-hidden="true">→</span></a></div><ProgrammeList /></section>
-    <section className="section dark"><div className="wrap split"><div><p className="eyebrow">Lesson formats</p><h2>Online or at a library.</h2><p>Availability depends on the programme, tutor and location.</p></div>
-      <div className="lesson-grid"><article><h3>Online lessons</h3><p>Meet your tutor on Zoom. Google Classroom can support learning resources and practice activities.</p></article><article><h3>Victorian public libraries</h3><p>{libraryRule}</p><a className="text-link" href="/policies/child-safety">Read about child safety</a></article></div>
-    </div></section>
-    <section className="section wrap split"><div><p className="eyebrow">How we teach</p><h2>Work through the reasoning.</h2><p>We identify what a learner understands, explain the steps, practise together and check what they can do independently.</p><a className="text-link" href="/about">Our teaching approach <span aria-hidden="true">→</span></a></div>
-      <div className="panel"><h2>How tutoring is arranged</h2><ol className="steps"><li><strong>Tell us what you need.</strong> Share the maths topic, learner level and lesson format.</li><li><strong>Discuss options with Trigon.</strong> Talk through suitability, availability, fees and location.</li><li><strong>Agree on the lesson.</strong> Trigon confirms any booking separately.</li></ol><ButtonLink href="/enquire">Ask about classes</ButtonLink></div>
-    </section>
-    <section className="section tint"><div className="wrap split"><div><h2>Questions before you enquire?</h2><p>For parents, carers and people enquiring about their own learning.</p></div><div className="faq">
-      {[...faqs.slice(0, 2), { question: website.faqQuestion, answer: website.faqAnswer }].map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
-    </div></div></section>
-    <section className="section wrap split"><div><p className="eyebrow">Teach with Trigon</p><h2>Explain maths clearly?</h2></div><div><p className="lead">Explore maths educator opportunities for online and library-based tutoring in Victoria.</p><ButtonLink href="/careers" outline>Explore careers</ButtonLink></div></section>
-  </>;
 }
 export function Programmes() {
   return <><PageHero title="Maths programmes" intro="Explore tutoring for school, home education, university and teacher education. Ask about availability for the learner’s level and topics." />
@@ -123,13 +131,29 @@ export function About() {
 }
 export function Careers() {
   const { state } = useDemo();
+  const [format, setFormat] = useState('');
   const vacancies = state.vacancies.filter(v => v.status === 'Published');
-  return <><PageHero title="Careers at Trigon" intro="Help Victorian students make sense of maths through online and library-based tutoring." /><section className="section wrap page-layout">
-    <article><h2>Current vacancies</h2>{vacancies.length ? <ul className="programme-list">{vacancies.map(v => <li key={v.id}><a className="programme-link" href={'/careers/vacancies/' + v.id}><span><strong>{v.title}</strong><small>Fictional role · {v.location}</small></span><span className="arrow" aria-hidden="true">↗</span></a></li>)}</ul> : <p>There are no advertised vacancies at the moment. You can tell us what maths levels or topics you can teach through the expression of interest.</p>}
-      <h2>Working with learners</h2><p>Trigon welcomes educators who explain mathematical ideas clearly, adapt their teaching and communicate professionally with families. Successful applicants complete role-appropriate screening before working with students.</p></article>
-    <aside className="panel"><h2>Express interest</h2><p>Share your maths experience, availability and preferred teaching format.</p><ButtonLink href="/careers/expression-of-interest">Tutor expression of interest</ButtonLink></aside>
-  </section></>;
+  const matches = vacancies.filter(v => !format || (v.location + ' ' + v.instructions).toLowerCase().includes(format));
+  return <>
+    <section className="career-hero"><div className="wrap educator-grid">
+      <div><p className="eyebrow">Careers · Victoria</p><h1>Teach with Trigon.</h1>
+        <p className="lead">Help Victorian learners understand the maths they’re working on. Explore educator opportunities for online and library-based tutoring.</p>
+        <div className="actions"><ButtonLink href="#vacancies">View vacancies</ButtonLink><ButtonLink href="/careers/expression-of-interest" outline>Express interest</ButtonLink></div>
+      </div><EditorialPhoto subject="educator" priority />
+    </div></section>
+    <section className="section wrap page-layout" id="vacancies">
+      <article><h2>Current vacancies</h2>{vacancies.length ? <>
+        <label className="vacancy-filter">Search location or lesson format<input value={format} onChange={event => setFormat(event.target.value.trimStart().toLowerCase())} type="search" /></label>
+        {matches.length ? <ul className="programme-list">{matches.map(v => <li key={v.id}><a className="programme-link" href={'/careers/vacancies/' + v.id}><span><strong>{v.title}</strong><small>Fictional role ? {v.location}</small></span><span className="arrow" aria-hidden="true">?</span></a></li>)}</ul> : <p className="note">No vacancies match your search.</p>}
+      </> : <div className="vacancy-empty"><h3>There are no advertised vacancies</h3><p>You can share your teaching experience, the maths topics you cover and when you’re available.</p><ButtonLink href="/careers/expression-of-interest" outline>Tutor expression of interest</ButtonLink></div>}</article>
+      <aside className="panel careers-requirements"><p className="eyebrow">Working with learners</p><h2>How we work</h2>
+        <p>We look for clear explanations, teaching that adapts to the learner, and professional communication with families.</p>
+        <p>Successful applicants complete role-appropriate screening before working with students. Keep identity and screening documents out of the initial expression of interest.</p>
+      </aside>
+    </section>
+  </>;
 }
+
 export function VacancyPage({ id, preview = false }: { id: string; preview?: boolean }) {
   const { state } = useDemo();
   const vacancy = state.vacancies.find(v => v.id === id);

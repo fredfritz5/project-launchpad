@@ -2,8 +2,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { metadata } from './content';
 import { DemoProvider } from './demo';
-import { About, Careers, Home, NotFound, Policies, ProgrammePage, Programmes, PublicLayout, VacancyPage } from './public';
-import { Confirmation, InterestForm, RequestForm } from './forms';
+import { About, Careers, NotFound, Policies, Programmes, PublicLayout, VacancyPage } from './public';
+import { Confirmation, InterestForm } from './forms';
+import { RefinedEnquiry, RefinedHome, RefinedProgramme } from './refinement';
 import { AdminLayout, Missing } from './admin-ui';
 import { Access, ContentManager, Notifications, PolicyManager, ProgrammeManager, Recruitment, Reports, SettingsPage, Tutors, Vacancies } from './admin-content';
 import { Bookings, Calendar, Customers, Enquiries, Overview } from './admin-operations';
@@ -16,20 +17,21 @@ export function App({ initialUrl }: { initialUrl: string }) {
   const [, root, section, id, action] = parts;
   const admin = root === 'admin';
   const go = (href: string) => {
-    if (href === window.location.pathname + window.location.search) return;
+    if (href === window.location.pathname + window.location.search + window.location.hash) return;
     window.history.pushState(null, '', href);
     setLocation(href);
   };
   useEffect(() => {
-    const pop = () => setLocation(window.location.pathname + window.location.search);
+    const pop = () => setLocation(window.location.pathname + window.location.search + window.location.hash);
     function intercept(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute('download') || link.hash) return;
+      if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute('download')) return;
       const target = new URL(link.href);
-      if (target.origin !== window.location.origin || target.pathname.startsWith('/assets/')) return;
+      if (target.origin !== window.location.origin || target.pathname.startsWith('/assets/') || target.pathname.startsWith('/design-review')) return;
+      if (target.hash && target.pathname === window.location.pathname && target.search === window.location.search) return;
       event.preventDefault();
-      go(target.pathname + target.search);
+      go(target.pathname + target.search + target.hash);
     }
     document.addEventListener('click', intercept);
     window.addEventListener('popstate', pop);
@@ -56,8 +58,11 @@ export function App({ initialUrl }: { initialUrl: string }) {
   }, [path]);
   useEffect(() => {
     if (location === initialUrl) return;
-    window.scrollTo(0, 0);
-    document.getElementById('main')?.focus();
+    const anchor = new URL(location, 'https://trigon.invalid').hash.slice(1);
+    const section = anchor && document.getElementById(anchor);
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
+    document.getElementById('main')?.focus({ preventScroll: true });
   }, [location, initialUrl]);
 
   let screen: ReactNode = <NotFound />;
@@ -84,15 +89,15 @@ export function App({ initialUrl }: { initialUrl: string }) {
         default: screen = <Missing back="/admin" />;
       }
     }
-  } else if (path === '/') screen = <Home />;
+  } else if (path === '/') screen = <RefinedHome />;
   else if (path === '/about') screen = <About />;
   else if (path === '/programmes') screen = <Programmes />;
-  else if (root === 'programmes' && section && !id) screen = <ProgrammePage slug={section} />;
+  else if (root === 'programmes' && section && !id) screen = <RefinedProgramme key={location} slug={section} search={url.search} />;
   else if (path === '/careers') screen = <Careers />;
   else if (root === 'careers' && section === 'vacancies' && id && !action) screen = <VacancyPage id={id} />;
   else if (path === '/careers/expression-of-interest') screen = <InterestForm key={url.search} search={url.search} go={go} />;
   else if (path === '/careers/confirmation') screen = <Confirmation recruitment search={url.search} />;
-  else if (path === '/enquire') screen = <RequestForm key={url.search} search={url.search} go={go} />;
+  else if (path === '/enquire') screen = <RefinedEnquiry key={url.search} search={url.search} go={go} />;
   else if (path === '/enquire/confirmation') screen = <Confirmation search={url.search} />;
   else if (root === 'policies' && !id) screen = <Policies slug={section} />;
   return <DemoProvider>{admin ? <AdminLayout path={path}>{screen}</AdminLayout> : <PublicLayout path={path}>{screen}</PublicLayout>}</DemoProvider>;

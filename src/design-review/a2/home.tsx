@@ -5,25 +5,30 @@ import { PlayFigure, figureForLearner } from './figures';
 import { TeachingDemo } from './demo';
 import { Faq } from './ui';
 
-function Finder() {
-  const [choice, setChoice] = useState<LearnerId>('secondary');
+type FinderProps = { initial?: LearnerId; choices?: readonly LearnerId[]; main?: boolean; programmeOpen?: (slug: string) => boolean };
+
+export function Finder({ initial = 'secondary', choices, main = false, programmeOpen }: FinderProps = {}) {
+  const [choice, setChoice] = useState<LearnerId>(initial);
+  const enquire = (context: Parameters<typeof enquireLink>[0]) => enquireLink(context, main ? '' : BASE);
+  const programme = (slug: string, context: Parameters<typeof programmeLink>[1]) => programmeLink(slug, context, main ? '' : BASE);
   const [year, setYear] = useState<number>();
   const learner = learners.find(item => item.id === choice)!;
   const { slugs, note } = recommend(choice, year);
+  const visibleSlugs = programmeOpen ? slugs.filter(programmeOpen) : slugs;
   const context = { learner: choice === 'unsure' || choice === 'tutor' ? undefined : choice, year };
   const result = useRef<HTMLDivElement>(null);
   // On a phone the answer sits below the choices, so bring it into view after a tap.
   const reveal = () => { if (window.matchMedia('(max-width: 620px)').matches) requestAnimationFrame(() => result.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
-  return <div className="finder" id="finder">
+  return <div className="finder" id={main ? undefined : "finder"}>
     <fieldset className="finder-who">
       <legend>Who is this for?</legend>
-      {learners.map(item => <label key={item.id} data-on={item.id === choice}>
+      {learners.filter(item => choices ? choices.includes(item.id) : item.id !== 'adult').map(item => <label key={item.id} data-on={item.id === choice}>
         <input type="radio" name="learner" value={item.id} checked={item.id === choice} onChange={() => { setChoice(item.id); setYear(undefined); reveal(); }} />
         <span><strong>{item.label}</strong><small>{item.hint}</small></span>
       </label>)}
     </fieldset>
     <div className="finder-result" ref={result}>
-      <p className="sr-only" role="status">{choice === 'tutor' ? 'Tutoring work information shown.' : slugs.length + ' programme' + (slugs.length === 1 ? '' : 's') + ' shown.'}</p>
+      <p className="sr-only" role="status">{choice === 'tutor' ? 'Tutoring work information shown.' : visibleSlugs.length + ' programme' + (visibleSlugs.length === 1 ? '' : 's') + ' shown.'}</p>
       {learner.years && <div className="years" role="group" aria-label="School year">
         <span aria-hidden="true">Year</span>
         {learner.years.map(y => <button key={y} type="button" aria-pressed={year === y} aria-label={'Year ' + y} onClick={() => setYear(year === y ? undefined : y)}>{y}</button>)}
@@ -34,24 +39,25 @@ function Finder() {
             <h2>Teach maths with Trigon</h2>
             <p>We advertise tutoring and educator roles for online and library lessons in Victoria. Screening applies before anyone works with students.</p>
             <p className="actions"><a className="btn btn-primary" href="/careers">See vacancies</a><a className="btn btn-outline" href="/careers/expression-of-interest">Express interest</a></p>
-          </> : choice === 'unsure' ? <>
-            <h2>Describe it in your own words</h2>
+          </> : (choice === 'unsure' || choice === 'adult') ? <>
+            <h2>{choice === 'adult' ? 'General maths tutoring' : 'Describe it in your own words'}</h2>
             <p>Tell us the year level or course and what is proving difficult. We’ll talk through which programme fits, or whether general maths tutoring is better.</p>
-            <p className="actions"><a className="btn btn-primary" href={enquireLink({ programme: 'unsure' })}>Start a request</a></p>
+            <p className="actions"><a className="btn btn-primary" href={enquire(choice === 'adult' ? { programme: 'general', learner: 'adult' } : { programme: 'unsure' })}>Start a request</a></p>
           </> : <>
-            {note && <p className="finder-note">{note}</p>}
-            <ul>{slugs.map(slug => {
+            {note && (!main || year !== 8) && <p className="finder-note">{note}</p>}
+            {!visibleSlugs.length && <p>No listed programme matches these details. <a href={enquire({ ...context, programme: 'general' })}>Ask about general maths tutoring</a>.</p>}
+            <ul>{visibleSlugs.map(slug => {
               const item = programmeBySlug(slug)!;
               return <li key={slug}>
-                <h2><a href={programmeLink(slug, context)}>{item.title}</a></h2>
-                <p>{summaries[slug]}. {item.review ? 'Availability is being confirmed.' : ''}</p>
-                <a className="more" href={item.review ? enquireLink({ ...context, programme: 'unsure' }) : enquireLink({ ...context, programme: slug })}>{item.review ? 'Ask about availability' : 'Enquire'}<span className="sr-only"> about {item.title}</span></a>
+                <h2><a href={programme(slug, context)}>{item.title}</a></h2>
+                <p>{summaries[slug]}. {item.review && !main ? 'Availability is being confirmed.' : ''}</p>
+                <a className="more" href={item.review && !main ? enquire({ ...context, programme: 'unsure' }) : enquire({ ...context, programme: slug })}>{item.review && !main ? 'Ask about availability' : 'Enquire'}<span className="sr-only"> about {item.title}</span></a>
               </li>;
             })}</ul>
-            {(choice === 'primary' || choice === 'secondary') && <p className="finder-general">Or <a href={enquireLink({ ...context, programme: 'general' })}>ask about general maths tutoring</a>.</p>}
+            {(choice === 'primary' || choice === 'secondary') && <p className="finder-general">Or <a href={enquire({ ...context, programme: 'general' })}>ask about general maths tutoring</a>.</p>}
           </>}
         </div>
-        <div className="finder-figure"><PlayFigure kind={figureForLearner[choice]} /></div>
+        <div className="finder-figure"><PlayFigure kind={figureForLearner[choice] ?? 'question'} /></div>
       </div>
     </div>
   </div>;

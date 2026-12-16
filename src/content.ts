@@ -1,8 +1,8 @@
 
 export const brand = {
   name: 'Trigon',
-  mark: '/mark.svg',
-  favicon: '/mark.svg',
+  mark: '/trigon-mark.png',
+  favicon: '/trigon-mark.png',
   location: 'Victoria, Australia',
   timezone: 'Australia/Melbourne',
   contact: '',

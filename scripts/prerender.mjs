@@ -16,7 +16,7 @@ for (const route of routes) {
     .replace(/<title>.*?<\/title>/, () => '<title>' + escape(title) + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+/g, (_, prefix) => prefix + escape(description))
     .replace(/(<meta property="og:title" content=")[^"]+/, (_, prefix) => prefix + escape(title))
-    .replace('href="/mark.svg"', () => 'href="' + escape(favicon) + '"')
+    .replace('href="/trigon-mark.png"', () => 'href="' + escape(favicon) + '"')
     .replace('</head>', () => canonical ? '<link rel="canonical" href="' + escape(canonical) + '" /><meta property="og:url" content="' + escape(canonical) + '" /></head>' : '</head>');
   if (route === '/404') {
     await writeFile('dist/404.html', output);

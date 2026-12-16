@@ -2,7 +2,7 @@ import { programmes } from '../../content';
 
 export const BASE = '/design-review/a2';
 
-export type LearnerId = 'primary' | 'secondary' | 'home' | 'vce' | 'uni' | 'teacher' | 'unsure' | 'tutor';
+export type LearnerId = 'primary' | 'secondary' | 'home' | 'vce' | 'uni' | 'teacher' | 'unsure' | 'tutor' | 'adult';
 
 export interface Learner {
   id: LearnerId;
@@ -19,6 +19,7 @@ export const learners: Learner[] = [
   { id: 'vce', label: 'I’m doing VCE', hint: 'Or my child is', category: 'VCE' },
   { id: 'uni', label: 'I’m at university', hint: 'Calculus, linear algebra', category: 'University' },
   { id: 'teacher', label: 'I’m training to teach', hint: 'LANTITE numeracy', category: 'LANTITE' },
+  { id: 'adult', label: 'I’m an adult learner', hint: 'General maths support', category: 'Adult learner' },
   { id: 'unsure', label: 'I’m not sure yet', hint: 'Help me choose', category: '' },
   { id: 'tutor', label: 'I want to tutor', hint: 'Work with Trigon', category: '' },
 ];
@@ -64,14 +65,16 @@ export function recommend(learner: LearnerId, year?: number): { slugs: string[];
   }
 }
 
-export function enquireLink(context: { learner?: string; year?: number | string; programme?: string; subject?: string; unit?: string } = {}) {
+export type EnquiryContext = { learner?: string; year?: number | string; programme?: string; subject?: string; unit?: string };
+
+export function enquireLink(context: EnquiryContext = {}, base = BASE) {
   const query = new URLSearchParams();
   Object.entries(context).forEach(([key, value]) => { if (value) query.set(key, String(value)); });
-  return BASE + '/enquire' + (query.size ? '?' + query : '');
+  return base + '/enquire' + (query.size ? '?' + query : '');
 }
-export function programmeLink(slug: string, context: { learner?: string; year?: number } = {}) {
+export function programmeLink(slug: string, context: { learner?: string; year?: number } = {}, base = BASE) {
   const query = new URLSearchParams();
   if (context.learner) query.set('learner', context.learner);
   if (context.year) query.set('year', String(context.year));
-  return BASE + '/programme/' + slug + (query.size ? '?' + query : '');
+  return (base ? base + '/programme/' : '/programmes/') + slug + (query.size ? '?' + query : '');
 }

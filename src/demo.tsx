@@ -47,7 +47,7 @@ export interface DemoState {
 const website: WebsiteContent = {
   headline: 'Make sense of', subheading: 'mathematics.',
   about: 'Trigon provides maths tutoring in Victoria, online and face to face at public libraries. We support school students from Year 3, home-educated learners, university students and people preparing for LANTITE numeracy.',
-  faqQuestion: faqs[2].question, faqAnswer: faqs[2].answer, imageCaption: 'A 3–4–5 right triangle', showImage: true,
+  faqQuestion: faqs[2].question, faqAnswer: faqs[2].answer, imageCaption: 'A maths lesson at a public library', showImage: true,
 };
 const customer = { id: 'C-101', name: 'Sample Family', email: 'family@example.test', phone: '' };
 const adult = { id: 'C-102', name: 'Sample Adult', email: 'adult@example.test', phone: '' };

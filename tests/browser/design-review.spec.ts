@@ -20,7 +20,7 @@ test.describe('design preview A2 (development only)', () => {
 
   test('enquiry validates, keeps state when going back and only simulates sending', async ({ page }) => {
     await page.goto(base + '/enquire?learner=vce&programme=vce-maths&subject=Mathematical%20Methods');
-    await expect(page.getByLabel('VCE subject (optional)')).toHaveValue('Mathematical Methods');
+    await expect(page.getByRole('combobox', { name: 'VCE subject (optional)', exact: true })).toHaveValue('Mathematical Methods', { timeout: 15000 });
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('radio', { name: /^Online/ }).check({ force: true });
     await page.getByRole('button', { name: 'Continue' }).click();

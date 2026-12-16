@@ -5,6 +5,7 @@ import { brand, policies, programmes } from './content';
 import { programmeName, recordId, useDemo, type Settings, type Vacancy, type WebsiteContent } from './demo';
 import { formatName, Input, readForm } from './forms';
 import { ButtonLink, ProgrammePage, VacancyPage } from './public';
+import { EditorialPhoto } from './photography';
 
 type Go = (path: string) => void;
 const recruitmentPath = '/admin/recruitment';
@@ -155,8 +156,7 @@ export function ContentManager() {
       <p role="status">{message}</p>
     </form><section className="panel"><h2>Content preview</h2>
       <p className="display" style={{ fontSize: '2rem' }}>{(preview ?? state.websiteDraft).headline} {(preview ?? state.websiteDraft).subheading}</p>
-      {(preview ?? state.websiteDraft).showImage && <figure style={{ margin: 0 }}><img src="/right-triangle.svg" width="440" height="330" alt="Right triangle with sides 3, 4 and 5" style={{ background: 'var(--forest)', height: 'auto' }} />
-      <figcaption>{(preview ?? state.websiteDraft).imageCaption}</figcaption></figure>}<p>{(preview ?? state.websiteDraft).about}</p><details><summary>{(preview ?? state.websiteDraft).faqQuestion}</summary><p>{(preview ?? state.websiteDraft).faqAnswer}</p></details>
+      {(preview ?? state.websiteDraft).showImage && <EditorialPhoto subject="school" caption={(preview ?? state.websiteDraft).imageCaption} />}<p>{(preview ?? state.websiteDraft).about}</p><details><summary>{(preview ?? state.websiteDraft).faqQuestion}</summary><p>{(preview ?? state.websiteDraft).faqAnswer}</p></details>
     </section></div></>;
 }
 export function PolicyManager({ id }: { id?: string }) {

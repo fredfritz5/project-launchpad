@@ -19,3 +19,9 @@ No external photography or published business identity assets are bundled.
 | Lexend, Source Sans 3, Schibsted Grotesk, Atkinson Hyperlegible Next, Shantell Sans, Archivo | `@fontsource` development dependencies, SIL Open Font License | Self-hosted, previews only |
 | Figures and room diagrams in concept A2 (`src/design-review/a2`) | Original, drawn in code. No photography | Proposed |
 | Bricolage Grotesque, Atkinson Hyperlegible Next (concept A2) | `@fontsource-variable` development dependencies, SIL Open Font License | Self-hosted, previews only |
+
+## Session 3 main site
+
+The multicoloured client emblem is copied from the existing brand-guide crop into `public/trigon-mark.png`. It serves as the main mark and favicon until the source artwork is supplied.
+
+Three illustrative scenes were generated with built-in ImageGen and encoded into six responsive WebP files in `public/images`. They depict fictional people and locations. See [the Session 3 asset record](DESIGN_A3.md#photography-and-provenance) for each file, its prompt, image usage and byte size. The previously flagged stock library photograph is used only in the archived design exploration where applicable.

@@ -87,41 +87,46 @@ function Explorer({ slug, year, enquire, support }: { slug: string; year: string
   </div></section>;
 }
 
-export function ProgrammeDetail({ slug, params }: { slug: string; params: URLSearchParams }) {
+export function ProgrammeDetail({ slug, params, main, image }: {
+  slug: string; params: URLSearchParams; main?: { intro: string; cta: string; listings: ReadonlySet<string> }; image?: React.ReactNode;
+}) {
   const item = programmeBySlug(slug)!;
+  const base = main ? '' : BASE;
+  const unavailable = item.review && !main;
+  const toEnquiry = (context: Parameters<typeof enquireLink>[0]) => enquireLink(context, base);
   const [section, setSection] = useState('work');
   const context = { learner: params.get('learner') ?? undefined, year: params.get('year') ?? undefined };
-  const enquire = enquireLink({ ...context, programme: item.review ? 'unsure' : slug });
+  const enquire = toEnquiry({ ...context, programme: unavailable ? 'unsure' : slug });
   const sections = [['work', 'What we work on'], ['formats', 'Lesson formats'], ['questions', 'Questions']];
   useEffect(() => {
-    document.title = 'Trigon preview A2: ' + item.title;
+    if (!main) document.title = 'Trigon preview A2: ' + item.title;
     const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) setSection(entry.target.id); }), { rootMargin: '-30% 0px -60% 0px' });
     document.querySelectorAll('.programme-section').forEach(node => observer.observe(node));
     return () => observer.disconnect();
-  }, [item.title]);
+  }, [item.title, main]);
   return <>
     <section className="p-hero"><div className="wrap">
-      <nav aria-label="Breadcrumb"><ol className="crumbs"><li><a href={BASE}>Home</a></li><li><a href={BASE + '#finder'}>Programmes</a></li><li aria-current="page">{item.title}</li></ol></nav>
+      <nav aria-label="Breadcrumb"><ol className="crumbs"><li><a href={base || "/"}>Home</a></li><li><a href={main ? '/programmes' : BASE + '#finder'}>Programmes</a></li><li aria-current="page">{item.title}</li></ol></nav>
       <div className="p-hero-grid">
         <div>
           <h1>{item.title}</h1>
           <p className="p-lede">{facts[slug].lede}</p>
-          <p>{item.intro}</p>
+          <p>{main?.intro ?? item.intro}</p>
           <dl className="p-facts">
             <div><dt>For</dt><dd>{facts[slug].who}</dd></div>
             <div><dt>Format</dt><dd>Online or at a public library</dd></div>
-            <div><dt>Availability</dt><dd>{item.review ? 'Being confirmed. Not yet open for enrolment.' : 'Ask about tutor, level and location'}</dd></div>
+            <div><dt>Availability</dt><dd>{unavailable ? 'Being confirmed. Not yet open for enrolment.' : 'Ask about tutor, level and location'}</dd></div>
           </dl>
-          <a className="btn btn-primary" href={enquire}>{item.review ? 'Ask about availability' : item.cta}</a>
+          <a className="btn btn-primary" href={enquire}>{unavailable ? 'Ask about availability' : main?.cta ?? item.cta}</a>
         </div>
-        <div className="p-figure"><Figure kind={figureForProgramme[slug]} /></div>
+        <div className={image ? "p-photo" : "p-figure"}>{image ?? <Figure kind={figureForProgramme[slug]} />}</div>
       </div>
     </div></section>
     <nav className="subnav" aria-label="On this page"><div className="wrap">{sections.map(([id, label]) => <a key={id} href={'#' + id} aria-current={section === id ? 'true' : undefined}>{label}</a>)}</div></nav>
     <Explorer slug={slug} year={context.year ?? ''} support={item.support} enquire={choice => {
-      if (slug === 'vce-maths') return enquireLink({ learner: 'vce', programme: slug, subject: choice });
-      if (slug === 'university-maths') return enquireLink({ learner: 'uni', programme: slug, unit: choice });
-      if (slug === 'naplan-numeracy') return enquireLink({ learner: Number(choice.slice(5)) < 7 ? 'primary' : 'secondary', year: choice.slice(5), programme: slug });
+      if (slug === 'vce-maths') return toEnquiry({ learner: 'vce', programme: slug, subject: choice });
+      if (slug === 'university-maths') return toEnquiry({ learner: 'uni', programme: slug, unit: choice });
+      if (slug === 'naplan-numeracy') return toEnquiry({ learner: Number(choice.slice(5)) < 7 ? 'primary' : 'secondary', year: choice.slice(5), programme: slug });
       return enquire;
     }} />
     <Formats className="programme-section" />
@@ -136,7 +141,7 @@ export function ProgrammeDetail({ slug, params }: { slug: string; params: URLSea
     </div></section>
     <section className="section related"><div className="wrap">
       <h2>You might also look at</h2>
-      <ul>{related[slug].map(other => <li key={other}><a href={programmeLink(other)}><Figure kind={figureForProgramme[other]} decorative />
+      <ul>{related[slug].filter(other => !main || main.listings.has(other)).map(other => <li key={other}><a href={programmeLink(other, {}, base)}><Figure kind={figureForProgramme[other]} decorative />
         <span><strong>{programmeBySlug(other)!.title}</strong>{summaries[other]}</span></a></li>)}</ul>
     </div></section>
   </>;

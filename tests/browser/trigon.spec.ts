@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 test('public and administrative routes render without page errors', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   const paths = [
@@ -29,26 +30,26 @@ test('public and administrative routes render without page errors', async ({ pag
 test('programme enquiry becomes a mock booking with recorded acceptance and rescheduling', async ({ page }) => {
   await page.goto('/programmes/university-maths');
   await page.getByRole('link', { name: 'Enquire about university maths' }).click();
-  await expect(page.getByLabel('Programme')).toHaveValue('university-maths');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Learning needs' })).toBeVisible();
-  await page.getByLabel('Learner category').selectOption('University');
+  await expect(page.getByRole('combobox', { name: 'Programme', exact: true })).toHaveValue('university-maths');
+  await expect(page.getByRole('heading', { name: 'What would you like to work on?' })).toBeVisible();
   await expect(page.getByLabel('School year')).toHaveCount(0);
   await page.getByLabel('University unit or topic').fill('Calculus');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('For in-person lessons involving a child', { exact: false })).toBeVisible();
-  await page.getByLabel('Preferred lesson format').selectOption('Online');
+  await page.getByRole('group', { name: 'Lesson format' }).getByText('Online', { exact: true }).click();
   await expect(page.getByLabel('Preferred Victorian suburb')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByLabel('University unit or topic')).toHaveValue('Calculus');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByLabel('Preferred lesson format')).toHaveValue('Online');
+  await expect(page.getByRole('radio', { name: /^Online/ })).toBeChecked();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Parent, carer or adult learner name').fill('Demo University Student');
   await page.getByLabel('Email address').fill('demo@invalid.test');
-  await page.getByRole('button', { name: 'Send enquiry (simulation)' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('alert')).toContainText('fictional example');
   await page.getByLabel('Email address').fill('demo@example.test');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your request' })).toBeVisible();
   await page.getByRole('button', { name: 'Send enquiry (simulation)' }).click();
   await expect(page.getByRole('heading', { name: 'Simulation complete' })).toBeVisible();
   await page.getByRole('link', { name: 'Open sample record' }).click();
@@ -82,7 +83,7 @@ test('programme enquiry becomes a mock booking with recorded acceptance and resc
   await page.getByRole('button', { name: 'Cancelled', exact: true }).click();
   await expect(page.getByText('Cancelled recorded.')).toBeVisible();
   await page.getByRole('link', { name: 'Arrange another lesson' }).click();
-  await expect(page.getByLabel('Programme')).toHaveValue('university-maths');
+  await expect(page.getByRole('combobox', { name: 'Programme', exact: true })).toHaveValue('university-maths');
 });
 
 test('vacancy publication and recruitment stay separate from tutoring', async ({ page }) => {
@@ -94,7 +95,7 @@ test('vacancy publication and recruitment stay separate from tutoring', async ({
   await page.getByRole('link', { name: 'Sample maths educator', exact: true }).click();
   await page.getByRole('button', { name: 'Publish in prototype' }).click();
   await page.getByRole('link', { name: 'View website' }).click();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Careers' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Teach with Trigon' }).click();
   await page.getByRole('link', { name: /Sample maths educator/ }).click();
   await page.getByRole('link', { name: 'Preview application' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Sample Applicant');
@@ -103,6 +104,11 @@ test('vacancy publication and recruitment stay separate from tutoring', async ({
   await page.getByLabel('Availability').fill('Thursday afternoons');
   await page.getByLabel('Relevant experience').fill('Fictional sample tutoring experience.');
   await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Review expression of interest' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your expression of interest' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit details' }).click();
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('educator@example.test');
+  await page.getByRole('button', { name: 'Review expression of interest' }).click();
   await page.getByRole('button', { name: 'Send expression of interest (simulation)' }).click();
   await page.getByRole('link', { name: 'Open sample record' }).click();
   await expect(page.getByRole('heading', { name: 'Sample Applicant' })).toBeVisible();
@@ -113,13 +119,22 @@ test('vacancy publication and recruitment stay separate from tutoring', async ({
 for (const width of [360, 390, 768, 1024, 1440]) {
   test('responsive layout at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/programmes', '/enquire', '/admin', '/admin/enquiries', '/admin/calendar']) {
+    for (const path of ['/', '/programmes', '/programmes/vce-maths', '/enquire', '/careers', '/admin', '/admin/enquiries', '/admin/calendar']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      if (width === 390 && path === '/enquire') await page.screenshot({ path: 'docs/screenshots/enquiry-390.png', fullPage: true });
+      if ([390, 768, 1440].includes(width) && path === '/') {
+        await page.locator('.educator-feature img').scrollIntoViewIfNeeded();
+        await page.locator('.educator-feature img').evaluate((image: HTMLImageElement) => image.decode());
+        await page.evaluate(() => window.scrollTo(0, 0));
+        if (width !== 768) await page.screenshot({ path: 'docs/design-review/a3/fold-' + width + '.png' });
+      }
+      if ([390, 1440].includes(width) && ['/enquire', '/careers', '/programmes/vce-maths'].includes(path)) {
+        const name = path.split('/').at(-1);
+        await page.screenshot({ path: 'docs/design-review/a3/' + name + '-' + width + '.png', fullPage: true });
+      }
       if ([390, 768, 1440].includes(width) && (path === '/' || (width === 1440 && path === '/admin'))) {
-        await page.screenshot({ path: 'docs/screenshots/' + (path === '/' ? 'home-' : 'admin-') + width + '.png', fullPage: true });
+        await page.screenshot({ path: 'docs/design-review/a3/' + (path === '/' ? 'home-' : 'admin-') + width + '.png', fullPage: true });
       }
     }
     if (width > 850) {

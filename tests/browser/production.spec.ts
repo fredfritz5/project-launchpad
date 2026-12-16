@@ -23,9 +23,9 @@ test('production output serves meaningful HTML and hydrates direct public routes
   }
   await page.goto('/programmes/university-maths/');
   await page.getByRole('link', { name: 'Enquire about university maths' }).click();
-  await expect(page.getByLabel('Programme')).toHaveValue('university-maths');
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('university-maths');
   await page.reload();
-  await expect(page.getByLabel('Programme')).toHaveValue('university-maths');
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('university-maths');
   await page.goto('/admin/bookings/B-101');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Booking B-101');
   expect(errors).toEqual([]);

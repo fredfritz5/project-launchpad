@@ -30,5 +30,5 @@ test('editorial drafts and approval gates control simulated publication', async 
   await page.getByRole('button', { name: 'Publish in prototype' }).click();
   await page.getByRole('link', { name: 'View website' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('A sample maths heading');
-  await expect(page.getByRole('img', { name: 'Right triangle plotted', exact: false })).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'An educator and a student working through a graph', exact: false })).toHaveCount(0);
 });
