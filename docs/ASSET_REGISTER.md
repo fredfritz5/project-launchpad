@@ -9,3 +9,11 @@
 | Client brand guide | Located in Downloads alongside the content brief | Reference only, no assets copied or used |
 
 No external photography or published business identity assets are bundled.
+## Development-only preview assets
+
+| Asset | Source | Status |
+| --- | --- | --- |
+| `src/design-review/assets/hero-960.webp`, `library-960.webp`, `library-1024.webp` | CC0 photographs, recorded in `IMAGE-SOURCES.json` beside them | Proposed, not approved |
+| `src/design-review/assets/client-mark.png` | Cut from the client's brand guide PDF | For preview only, original file needed |
+| Figures in concepts B and C | Original, drawn in code | Proposed |
+| Lexend, Source Sans 3, Schibsted Grotesk, Atkinson Hyperlegible Next, Shantell Sans, Archivo | `@fontsource` development dependencies, SIL Open Font License | Self-hosted, previews only |

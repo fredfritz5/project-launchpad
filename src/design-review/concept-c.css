@@ -1,0 +1,135 @@
+.concept-c {
+  --cobalt: #1c3db4; --tomato: #c2341c; --mustard: #f6b91c; --pine: #0c5a47; --black: #101010; --stone: #f1f1ec; --focus: #101010;
+  background: #fff; color: var(--black);
+  font: 400 1.125rem/1.55 'Archivo Variable', sans-serif;
+}
+.concept-c h1, .concept-c h2, .concept-c h3, .c-brand { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -.015em; }
+.concept-c h1 { font-size: clamp(2.5rem, 5.6vw, 5.2rem); }
+.concept-c h2 { font-size: clamp(2rem, 4.4vw, 3.9rem); }
+.concept-c h3 { font-size: clamp(1.2rem, 1.9vw, 1.6rem); font-stretch: 112%; line-height: 1.1; }
+.c-wrap { width: min(1280px, 100% - 40px); margin-inline: auto; }
+
+.c-header { position: relative; z-index: 5; background: #fff; }
+.c-header-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; }
+.c-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-size: 1.55rem; text-decoration: none; }
+.c-brand path { fill: var(--cobalt); }
+.c-brand path + path { fill: var(--mustard); }
+.c-nav { display: flex; gap: 20px; font-weight: 600; font-size: .98rem; }
+.c-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.c-nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.c-toggle { display: none; min-height: 44px; min-width: 76px; background: var(--black); border: 0; color: #fff; font-weight: 700; }
+
+.concept-c .c-button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; background: var(--black); color: #fff; font-weight: 700; text-decoration: none; }
+.concept-c .c-button:hover { text-decoration: underline; }
+.concept-c .c-button-yellow { background: var(--mustard); color: var(--black); }
+.c-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration-thickness: 2px; }
+.c-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+
+.c-hero, .c-online, .c-library, .c-footer { --focus: #fff; }
+.c-hero { background: var(--cobalt); color: #fff; }
+.c-hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; padding-block: 64px; }
+.c-hero-grid > div > p { margin-top: 28px; max-width: 46ch; font-size: 1.25rem; }
+.c-hero-grid > div > .c-actions { margin-top: 36px; }
+.c-hero figcaption { margin-top: 16px; text-align: center; font-weight: 700; font-stretch: 112%; }
+.c-proof { width: 100%; max-width: 480px; margin-inline: auto; }
+.c-proof .c-t16 rect { fill: var(--mustard); }
+.c-proof .c-t9 rect { fill: #ff6a4d; }
+.c-proof .c-t25 rect { fill: #fff; }
+.c-proof path { fill: var(--black); }
+.c-proof .c-label rect { fill: var(--black); }
+.c-proof text { font-size: 1px; font-weight: 900; font-stretch: 125%; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+
+.c-programmes { padding-block: 80px; }
+.c-programmes ul { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.c-programmes li { grid-column: span 4; display: flex; flex-direction: column; padding: 24px; position: relative; }
+.c-programmes li[data-slug='early-intervention'] { grid-column: span 7; background: var(--mustard); }
+.c-programmes li[data-slug='naplan-numeracy'] { grid-column: span 5; background: var(--stone); }
+.c-programmes li[data-slug='vce-maths'] { background: var(--cobalt); color: #fff; }
+.c-programmes li[data-slug='university-maths'] { background: var(--black); color: #fff; }
+.c-programmes li[data-slug='lantite-numeracy'] { background: var(--tomato); color: #fff; }
+.c-programmes li[data-slug='selective-entry'] { grid-column: span 5; border: 3px solid var(--black); }
+.c-programmes li[data-slug='homeschooling-maths'] { grid-column: span 7; background: var(--pine); color: #fff; }
+.c-figure { flex: 1; display: grid; place-items: center; min-height: 190px; padding-bottom: 20px; }
+.c-figure svg { width: 100%; max-width: 340px; max-height: 190px; fill: currentColor; font-weight: 700; font-size: 17px; text-anchor: middle; overflow: visible; }
+.c-figure .line { fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; }
+.c-figure .thin { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.c-figure .dash { stroke-dasharray: 7 6; }
+.c-figure .big { font-size: 64px; font-weight: 900; }
+.c-programmes h3 a { text-decoration: none; }
+/* The whole tile is the link target. */
+.c-programmes h3 a::after { content: ''; position: absolute; inset: 0; }
+.c-programmes li:has(a:hover) h3 a { text-decoration: underline; }
+.c-programmes li:has(a:focus-visible) { outline: 4px solid var(--black); outline-offset: 3px; }
+.c-programmes li p { margin-top: 8px; font-size: 1rem; }
+.c-programmes li .c-go { margin-top: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: .24em; }
+.c-go a { position: relative; z-index: 1; display: inline-flex; min-height: 44px; align-items: center; }
+.c-unsure { margin-top: 24px; }
+
+.c-teaching { background: var(--stone); padding-block: 96px; }
+.c-formats { border-bottom: 3px solid var(--black); }
+.c-teaching h2 { max-width: 16ch; }
+.c-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 56px; }
+.c-columns p { border-top: 6px solid var(--black); padding-top: 18px; font-size: 1.2rem; }
+
+.c-formats { display: grid; grid-template-columns: 1fr 1fr; }
+.c-formats > div { padding: 80px max(20px, 5vw); }
+.c-formats p { margin-top: 20px; max-width: 44ch; font-size: 1.2rem; }
+.c-online { --focus: #101010; border-top: 14px solid var(--tomato); }
+.c-library { --focus: #101010; border-top: 14px solid var(--pine); }
+
+.c-arranging { background: var(--stone); padding-block: 80px; }
+.c-arranging ol { list-style: none; margin: 40px 0; padding: 0; counter-reset: step; border-top: 3px solid var(--black); }
+.c-arranging li { counter-increment: step; display: grid; grid-template-columns: 90px minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; padding-block: 24px; border-bottom: 3px solid var(--black); }
+.c-arranging li::before { content: counter(step); font-weight: 900; font-stretch: 125%; font-size: 3.5rem; line-height: 1; }
+
+.c-safety, .c-faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding-block: 88px; }
+.c-safety { border-bottom: 6px solid var(--black); }
+.c-safety h2, .c-faq h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+.c-safety p + p { margin-top: 20px; }
+.c-safety div > p:first-child { font-size: 1.4rem; font-weight: 600; line-height: 1.4; }
+.c-faq details { border-top: 3px solid var(--black); }
+.c-faq details:last-child { border-bottom: 3px solid var(--black); }
+.c-faq summary { padding: 20px 0; font-weight: 700; font-size: 1.2rem; }
+.c-faq details p { padding-bottom: 20px; }
+
+.c-footer { background: var(--black); color: #fff; padding-block: 64px; }
+.c-footer .c-brand { font-size: 2.2rem; }
+.c-footer .c-brand path { fill: #fff; }
+.c-footer .c-brand path + path { fill: var(--mustard); }
+.c-footer p { margin-top: 12px; }
+.c-footer ul { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+.c-footer li a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 960px) {
+  .c-hero-grid, .c-safety, .c-faq, .c-columns, .c-formats { grid-template-columns: minmax(0, 1fr); }
+  .c-hero-grid { padding-block: 48px; gap: 40px; }
+  .c-proof { max-width: 360px; }
+  .c-programmes ul li[data-slug] { grid-column: span 6; }
+  .c-programmes ul li[data-slug='lantite-numeracy'] { grid-column: 1 / -1; }
+  .c-programmes, .c-teaching, .c-arranging, .c-safety, .c-faq { padding-block: 60px; }
+  .c-columns { gap: 24px; margin-top: 36px; }
+  .c-formats > div { padding-block: 56px; }
+  .c-safety, .c-faq { gap: 28px; }
+}
+@media (max-width: 620px) {
+  .c-programmes ul li[data-slug] { grid-column: 1 / -1; }
+  .c-figure { min-height: 150px; }
+  .c-arranging li { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; }
+  .c-arranging li::before { grid-row: span 2; font-size: 2.6rem; align-self: start; }
+  .c-footer ul { grid-template-columns: 1fr; }
+}
+
+.c-header-row > :first-child { margin-right: auto; }
+@media (max-width: 1180px) {
+  .c-toggle { display: block; order: 3; }
+  .c-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 20px 16px; background: #fff; border-bottom: 6px solid var(--black); }
+  .c-nav[data-open='true'] { display: flex; }
+}
+@media (max-width: 560px) {
+  .c-header-row { gap: 10px; }
+  .c-header-cta .long { display: none; }
+  .concept-c .c-header-cta { padding: 0 14px; min-height: 44px; }
+}
+
+/* The tile carries the focus ring, so the title inside it does not draw a second one. */
+.c-programmes h3 a:focus-visible { outline: none; }

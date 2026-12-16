@@ -1,0 +1,112 @@
+[
+  {
+    "slot": "hero",
+    "provider": "openverse",
+    "source": "stocksnap",
+    "id": "39c6bb74-dbb6-4415-9345-c9be3fa9e686",
+    "title": "Writing Drawing",
+    "files": [
+      {
+        "file": "hero-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 32802
+      }
+    ],
+    "alt": "A hand holding a blue mechanical pencil over sheets of paper on a wooden table, beside a notebook and a mug",
+    "creator": "Green Chameleon",
+    "creator_url": "https://stocksnap.io/author/6745",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution_required": false,
+    "credit_text": "Photo: Green Chameleon (StockSnap), CC0 1.0",
+    "source_page": "https://stocksnap.io/photo/writing-drawing-8Y0EDX4VP9",
+    "download_url": "https://cdn.stocksnap.io/img-thumbs/960w/8Y0EDX4VP9.jpg",
+    "downloaded_size": [
+      960,
+      640
+    ],
+    "listed_original_size": [
+      5184,
+      3456
+    ],
+    "retrieved": "2026-12-16",
+    "status": "proposed",
+    "usage": "development-only homepage design preview",
+    "people_or_property_release_checked": false,
+    "notes": "Sheets show layout sketches, not maths. No face. No readable brand seen. Only a 960px source was available."
+  },
+  {
+    "slot": "library",
+    "provider": "openverse",
+    "source": "rawpixel",
+    "id": "3eeecf38-4111-43d0-b6f6-d6e9924fb71b",
+    "title": "State Library Victoria, Melbourne, Australia",
+    "files": [
+      {
+        "file": "library-960.webp",
+        "width": 960,
+        "height": 541,
+        "bytes": 109992
+      },
+      {
+        "file": "library-1024.webp",
+        "width": 1024,
+        "height": 577,
+        "bytes": 125034
+      }
+    ],
+    "alt": "Reading room with long timber desks, green desk lamps and tiers of bookshelves under white balconies",
+    "creator": null,
+    "creator_url": null,
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution_required": false,
+    "credit_text": "Photo: Unnamed creator (rawpixel; Openverse title: State Library Victoria, Melbourne, Australia), CC0 1.0",
+    "source_page": "https://www.rawpixel.com/image/3304270/free-photo-image-city-library-book",
+    "download_url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA0L3Vwd2s2MTY3MDkzNi13aWtpbWVkaWEtaW1hZ2Uta293cmQ2YXouanBn.jpg",
+    "downloaded_size": [
+      1024,
+      577
+    ],
+    "listed_original_size": [
+      4896,
+      2760
+    ],
+    "retrieved": "2026-12-16",
+    "status": "proposed",
+    "usage": "development-only homepage design preview",
+    "people_or_property_release_checked": false,
+    "notes": "State Library Victoria, La Trobe Reading Room. Small distant people, some faces partly visible. A recognisable landmark: captioned as not a Trigon venue. Replace with a higher-resolution original before launch."
+  },
+  {
+    "slot": "study",
+    "provider": "openverse",
+    "source": "rawpixel",
+    "id": "cda809b6-ec17-4bcd-ab9b-d6f280864a44",
+    "title": "Woman writing notebook work desk",
+    "files": [],
+    "alt": "An adult's hands writing in an open notebook at a wooden desk, with a laptop nearby",
+    "creator": null,
+    "creator_url": null,
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution_required": false,
+    "credit_text": "Photo: Unnamed creator (rawpixel), CC0 1.0",
+    "source_page": "https://www.rawpixel.com/image/5928073/photo-image-book-public-domain-notes",
+    "download_url": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvYnMxMDIyLWltYWdlLWt3dnltZW00LmpwZw.jpg",
+    "downloaded_size": [
+      1024,
+      683
+    ],
+    "listed_original_size": [
+      4460,
+      2973
+    ],
+    "retrieved": "2026-12-16",
+    "status": "not used",
+    "usage": "sourced, then left out of the previews",
+    "people_or_property_release_checked": false,
+    "notes": "Not used: the writing is not mathematics."
+  }
+]

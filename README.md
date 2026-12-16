@@ -31,3 +31,6 @@ npm.cmd run preview
 When using an installed Chromium browser, set TRIGON_CHROME to its executable. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md), [review results](docs/FRONTEND_QA_REPORT.md), [hosting outline](docs/HOSTING_COMPATIBILITY.md) and [client decisions](docs/CLIENT_APPROVALS_REQUIRED.md).
 
 Set TRIGON_PREVIEW to 1 after building to run the browser suite against production output. The production-only test skips when the suite runs against the development server.
+## Design concept previews
+
+While the development server runs, [compare the three homepage concepts](http://127.0.0.1:5173/design-review). See [design concepts](docs/DESIGN_CONCEPTS.md). These pages are not part of the production build.

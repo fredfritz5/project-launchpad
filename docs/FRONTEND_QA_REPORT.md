@@ -33,3 +33,17 @@ Reviewed landmarks, skip links, heading levels, labelled controls, focus visibil
 Screen-reader walkthroughs, zoom and text-spacing overrides, additional browsers and physical devices, and a complete WCAG 2.2 AA audit remain. The administrative calendar is an agenda with day, tutor and format filters. Mobile admin tables scroll within their own regions. The workflow checks use fictional fixtures.
 
 Deployment to the actual Namecheap account, Apache rewrite behaviour under that account, and production safeguarding and communication routing are pending.
+## Design session 1: concept previews
+
+| Check | Result |
+| --- | --- |
+| TypeScript and ESLint | Passed |
+| Unit tests | 4 passed |
+| Playwright against the development server | 9 passed, 1 production-only test skipped |
+| Playwright against the production preview | 10 passed |
+| Production build | 23 pages prerendered. No preview code or fonts found in `dist` |
+| Concepts at 360, 390, 768, 1024 and 1440 | No horizontal overflow or page errors |
+| Menu, learner chooser, worked example steps | Passed |
+| Keyboard focus ring contrast at 1440 | 3:1 or better after fixes, measured against the surface behind |
+
+Text contrast was computed on the first drafts with no AA failures in HTML text. It was not re-run after refinement and does not cover text inside SVG figures. Some inline text links are under 44px high. Screen readers, zoom, text spacing, other browsers and physical devices remain untested. Screenshot folders are listed in [design concepts](DESIGN_CONCEPTS.md).
